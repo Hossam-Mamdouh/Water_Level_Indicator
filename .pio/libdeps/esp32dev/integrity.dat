@@ -1,0 +1,3 @@
+arduino-libraries/Arduino_ConnectionHandler@^0.8.0
+arduino-libraries/ArduinoIoTCloud@^1.13.0
+marcoschwartz/LiquidCrystal_I2C@^1.1.4

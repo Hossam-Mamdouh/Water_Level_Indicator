@@ -1,0 +1,13 @@
+{
+  "editor.defaultFormatter": "xaver.clang-format",
+  "[cpp]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "[c]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "prettier.disableLanguages": ["cpp", "c"],
+  "C_Cpp.formatting": "clangFormat",
+  "clang-format.executable": "C:\\Users\\Hossam\\AppData\\Local\\Microsoft\\WinGet\\Packages\\LLVM.ClangFormat_Microsoft.Winget.Source_8wekyb3d8bbwe\\clang-format.exe",
+  "editor.formatOnSave": true
+}
