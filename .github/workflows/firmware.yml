@@ -1,0 +1,84 @@
+name: Build and Release Firmware
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade platformio intelhex
+
+      - name: Build firmware
+        run: pio run -e esp32dev
+
+      - name: Verify build outputs
+        run: |
+          test -f .pio/build/esp32dev/firmware.bin
+          test -f .pio/build/esp32dev/firmware.elf
+          test -f .pio/build/esp32dev/bootloader.bin
+          test -f .pio/build/esp32dev/partitions.bin
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Water_Level_Indicator-esp32dev
+          if-no-files-found: error
+          path: |
+            .pio/build/esp32dev/firmware.bin
+            .pio/build/esp32dev/firmware.elf
+            .pio/build/esp32dev/bootloader.bin
+            .pio/build/esp32dev/partitions.bin
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download firmware artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: Water_Level_Indicator-esp32dev
+          path: release-assets
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ASSETS=(
+            release-assets/firmware.bin
+            release-assets/firmware.elf
+            release-assets/bootloader.bin
+            release-assets/partitions.bin
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --title "Water Level Indicator $TAG" \
+              --generate-notes
+          fi
